@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FuelFighter</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080808;--s1:#111;--s2:#181818;--s3:#222;--border:#2c2c2c;
+  --accent:#e8ff3a;--red:#ff3a3a;--blue:#3ab4ff;--green:#3affb4;--purple:#c084fc;
+  --text:#f0f0f0;--muted:#666;
+  --pc:#ff6b35;--cc:#3ab4ff;--fc:#ffe53a;--fbc:#c084fc;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+.hdr{background:var(--s1);border-bottom:1px solid var(--border);padding:13px 16px 0;flex-shrink:0}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.logo{font-family:'Bebas Neue';font-size:25px;letter-spacing:2px;color:var(--accent)}
+.logo em{color:var(--red);font-style:normal}
+.hdr-right{display:flex;gap:7px}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--s2);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.icon-btn:active{border-color:var(--accent)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:9px 16px;font-size:12px;font-weight:700;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.6px;text-transform:uppercase;transition:all .2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.page.active{display:block}
+.page::-webkit-scrollbar{width:3px}
+.page::-webkit-scrollbar-thumb{background:var(--border)}
+.bnav{background:rgba(8,8,8,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:7px 0 max(10px,env(safe-area-inset-bottom));flex-shrink:0}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0}
+.bnav-icon{font-size:19px}
+.bnav-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;transition:color .2s}
+.bnav-item.active .bnav-lbl{color:var(--accent)}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:13px}
+.card-title{font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;color:var(--muted);margin-bottom:13px}
+.ring-wrap{position:relative;width:148px;height:148px;margin:0 auto 8px}
+.ring-svg{transform:rotate(-90deg)}
+.r-bg{fill:none;stroke:var(--s3);stroke-width:13}
+.r-fill{fill:none;stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-num{font-family:'Bebas Neue';font-size:35px;line-height:1;color:var(--accent)}
+.ring-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.prog-track{height:8px;background:var(--s3);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s ease;background:linear-gradient(90deg,var(--pc),var(--accent))}
+.prog-fill.over{background:var(--red)!important}
+.prog-segs{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:5px}
+.prog-seg{height:100%}
+.mbar-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.mbar-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:66px;flex-shrink:0}
+.mbar-track{flex:1;height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.mbar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.mbar-val{font-size:12px;font-weight:700;width:40px;text-align:right;flex-shrink:0}
+.meal-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;margin-bottom:11px;overflow:hidden;transition:border-color .2s}
+.meal-card.drag-over{border-color:var(--accent);background:rgba(232,255,58,.03)}
+.meal-hdr{display:flex;align-items:center;padding:12px 13px;cursor:pointer;user-select:none;gap:8px}
+.meal-drag{color:var(--muted);font-size:18px;cursor:grab;flex-shrink:0;line-height:1}
+.meal-info{flex:1;min-width:0}
+.meal-name-row{display:flex;align-items:center;gap:6px}
+.meal-name{font-family:'Bebas Neue';font-size:18px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meal-edit-btn{font-size:13px;cursor:pointer;opacity:.5;flex-shrink:0}
+.meal-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.meal-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.meal-badge{font-size:11px;font-weight:700;background:rgba(232,255,58,.12);color:var(--accent);padding:3px 8px;border-radius:20px}
+.meal-del{font-size:15px;color:var(--muted);cursor:pointer;opacity:.4}
+.meal-del:active{opacity:1;color:var(--red)}
+.meal-chev{font-size:12px;color:var(--muted);transition:transform .25s}
+.meal-chev.open{transform:rotate(180deg)}
+.meal-body{border-top:1px solid var(--border);display:none;padding:12px 13px}
+.meal-body.open{display:block}
+.meal-note{font-size:12px;color:var(--muted);font-style:italic;padding:5px 0 9px;border-bottom:1px solid var(--border);margin-bottom:8px;cursor:pointer;min-height:26px}
+.meal-note:empty::before{content:'📝 Aggiungi nota...';opacity:.4}
+.food-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--border)}
+.food-row:last-child{border-bottom:none}
+.food-info{flex:1;min-width:0}
+.food-name-t{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-mac-t{font-size:10px;color:var(--muted);margin-top:2px}
+.food-gram{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap;margin-right:3px}
+.food-acts{display:flex;gap:5px}
+.fbtn{width:27px;height:27px;border-radius:7px;border:1px solid var(--border);background:var(--s2);color:var(--text);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.add-food-btn{width:100%;padding:9px;border-radius:9px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;margin-top:9px}
+.add-food-btn:active{border-color:var(--accent);color:var(--accent)}
+.meal-tots{display:flex;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.add-meal-btn{width:100%;padding:12px;border-radius:12px;border:1px dashed rgba(232,255,58,.3);background:rgba(232,255,58,.03);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.8px;margin-bottom:80px}
+.add-meal-btn:active{background:rgba(232,255,58,.08)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:18px 18px max(18px,env(safe-area-inset-bottom))}
+.modal-title{font-family:'Bebas Neue';font-size:21px;letter-spacing:1px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{font-size:21px;cursor:pointer;color:var(--muted)}
+.search-input{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 13px;font-size:15px;font-family:'Barlow',sans-serif;outline:none;margin-bottom:11px}
+.search-input:focus{border-color:var(--accent)}
+.food-result{padding:11px;border-radius:10px;background:var(--s2);margin-bottom:7px;cursor:pointer;border:1px solid var(--border)}
+.food-result:active{border-color:var(--accent)}
+.fr-name{font-size:14px;font-weight:600}
+.fr-macs{display:flex;gap:10px;margin-top:5px}
+.fr-m{font-size:11px;font-weight:700}
+.inp{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 13px;font-size:15px;font-family:'Barlow',sans-serif;outline:none;margin-bottom:10px;transition:border-color .2s}
+.inp:focus{border-color:var(--accent)}
+.lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.goal-opt{padding:11px 8px;border-radius:10px;text-align:center;background:var(--s2);border:2px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text)}
+.goal-opt.sel{border-color:var(--accent);color:var(--accent);background:rgba(232,255,58,.07)}
+.goal-emoji{font-size:19px;display:block;margin-bottom:4px}
+.btn{width:100%;padding:13px;border-radius:12px;font-family:'Bebas Neue';font-size:17px;letter-spacing:1px;cursor:pointer;border:none;transition:all .2s}
+.btn-p{background:var(--accent);color:#000}
+.btn-s{background:var(--s2);color:var(--text);border:1px solid var(--border);margin-top:8px}
+.btn-r{background:rgba(255,58,58,.12);color:var(--red);border:1px solid rgba(255,58,58,.25);margin-top:8px}
+.btn:active{opacity:.8;transform:scale(.98)}
+.me-row{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.me-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.me-lbl{font-size:13px;font-weight:600;width:85px;flex-shrink:0}
+.me-inp{flex:1;background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 11px;font-size:15px;font-family:'Barlow',sans-serif;outline:none;text-align:center;font-weight:700}
+.me-inp:focus{border-color:var(--accent)}
+.me-unit{font-size:11px;color:var(--muted);width:22px;flex-shrink:0}
+.sum-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.sum-row:last-child{border-bottom:none}
+.sum-key{color:var(--muted)}
+.sum-val{font-weight:700}
+.water-dots{display:flex;flex-wrap:wrap;gap:7px}
+.wdot{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--s2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s}
+.wdot.filled{border-color:var(--blue);background:rgba(58,180,255,.15)}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chip{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:var(--s2);font-size:12px;font-weight:600;cursor:pointer}
+.chip.sel{border-color:var(--accent);background:rgba(232,255,58,.1);color:var(--accent)}
+.day-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:13px}
+.day-pills::-webkit-scrollbar{display:none}
+.dpill{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--s2);font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);text-align:center;line-height:1.3}
+.dpill.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.dpill small{font-size:9px;display:block;opacity:.7}
+.copy-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.copy-opt{padding:11px;border-radius:10px;text-align:center;background:var(--s2);border:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer;line-height:1.5}
+.copy-opt:active{border-color:var(--accent);color:var(--accent)}
+.copy-opt.self{opacity:.3;cursor:default}
+.stag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:rgba(232,255,58,.1);color:var(--accent);padding:3px 9px;border-radius:20px;margin-bottom:11px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.tip-card{background:linear-gradient(135deg,rgba(232,255,58,.05),rgba(255,58,58,.05));border:1px solid rgba(232,255,58,.15);border-radius:14px;padding:13px;margin-bottom:13px}
+.tip-title{font-family:'Bebas Neue';font-size:15px;color:var(--accent);letter-spacing:1px;margin-bottom:5px}
+.tip-body{font-size:12px;line-height:1.7;color:var(--muted)}
+.macro-pie{display:flex;gap:5px;height:9px;border-radius:5px;overflow:hidden;margin:9px 0}
+.pie-seg{transition:flex .5s ease}
+
+/* SHOPPING LIST */
+.sl-filter-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:13px}
+.sl-filter-row::-webkit-scrollbar{display:none}
+.sl-fpill{flex-shrink:0;padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:var(--s2);font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .2s}
+.sl-fpill.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.sl-cat-title{font-family:'Bebas Neue';font-size:15px;letter-spacing:1px;color:var(--muted);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.sl-cat-line{flex:1;height:1px;background:var(--border)}
+.sl-item{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--s1);border:1px solid var(--border);border-radius:11px;margin-bottom:7px;cursor:pointer;transition:all .2s;user-select:none}
+.sl-item.done{opacity:.4}
+.sl-item.done .sl-item-name{text-decoration:line-through}
+.sl-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s}
+.sl-item.done .sl-check{background:var(--green);border-color:var(--green);color:#000}
+.sl-item-info{flex:1;min-width:0}
+.sl-item-name{font-size:14px;font-weight:600}
+.sl-item-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sl-item-gram{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+.sl-item-del{font-size:14px;color:var(--muted);opacity:.4;cursor:pointer;padding:2px}
+.sl-item-del:active{opacity:1;color:var(--red)}
+.sl-add-row{display:flex;gap:8px;margin-top:4px;margin-bottom:80px}
+.sl-add-inp{flex:1;background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;font-family:'Barlow',sans-serif;outline:none}
+.sl-add-inp:focus{border-color:var(--accent)}
+.sl-add-btn{padding:10px 14px;border-radius:10px;background:var(--accent);color:#000;font-family:'Bebas Neue';font-size:15px;letter-spacing:1px;border:none;cursor:pointer;white-space:nowrap}
+.sl-stats{display:flex;gap:8px;margin-bottom:13px}
+.sl-stat{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:10px;text-align:center}
+.sl-stat-num{font-family:'Bebas Neue';font-size:22px;color:var(--accent)}
+.sl-stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sl-empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">Fuel<em>Fighter</em></div>
+    <div class="hdr-right">
+      <button class="icon-btn" onclick="openMacroEditor()" title="Modifica macro">📐</button>
+      <button class="icon-btn" onclick="openCopyDay()" title="Copia giorno">📋</button>
+      <button class="icon-btn" onclick="goTab('settings')">⚙️</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="goTab('dash')">Dashboard</button>
+    <button class="tab" onclick="goTab('meals')">Pasti</button>
+    <button class="tab" onclick="goTab('macro')">Macro</button>
+    <button class="tab" onclick="goTab('shop')">🛒 Spesa</button>
+    <button class="tab" onclick="goTab('settings')">Profilo</button>
+  </div>
+</div>
+
+<div class="pages">
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dash">
+    <div class="card" style="text-align:center">
+      <div class="stag" id="dash-goal-tag">–</div>
+      <div class="ring-wrap">
+        <svg class="ring-svg" width="148" height="148" viewBox="0 0 148 148">
+          <circle class="r-bg" cx="74" cy="74" r="60"/>
+          <circle class="r-fill" id="kcal-ring" cx="74" cy="74" r="60" stroke="var(--accent)" stroke-dasharray="377" stroke-dashoffset="377"/>
+        </svg>
+        <div class="ring-center"><div class="ring-num" id="dash-kcal">–</div><div class="ring-sub">kcal / giorno</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)" id="dash-bmr-row">BMR – · TDEE –</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Progresso Oggi</div>
+      <div class="prog-label"><span style="color:var(--muted)">Kcal dal piano pasti</span><span id="prog-val" style="font-weight:700;color:var(--accent)">0 / – kcal</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;text-align:center" id="prog-rem">–</div>
+      <div class="prog-segs" id="prog-segs" style="margin-top:8px"></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px"><span>🔴 Prot</span><span>🔵 Carb</span><span>🟡 Grassi</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Macro Target</div>
+      <div id="dash-mbars"></div>
+      <div class="macro-pie" id="dash-pie"></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>🔴 Prot</span><span>🔵 Carb</span><span>🟡 Gras</span><span>🟣 Fibre</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Acqua 💧</div>
+      <div class="water-dots" id="water-dots"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:9px;text-align:center" id="water-lbl">0 / 3.5L</div>
+    </div>
+    <div class="tip-card"><div class="tip-title">💡 Tip del Giorno</div><div class="tip-body" id="dash-tip">–</div></div>
+  </div>
+
+  <!-- MEALS -->
+  <div class="page" id="page-meals">
+    <div class="day-pills" id="day-pills"></div>
+    <div id="meals-list"></div>
+    <button class="add-meal-btn" onclick="addMeal()">+ Aggiungi Pasto</button>
+  </div>
+
+  <!-- MACRO -->
+  <div class="page" id="page-macro">
+    <div class="card"><div class="card-title">Ripartizione Calorie</div><div id="macro-pie-bars"></div></div>
+    <div class="card"><div class="card-title">Dettaglio Macro</div><div id="macro-detail-rows"></div></div>
+    <div class="card"><div class="card-title">Timing Nutrizionale</div><div id="macro-timing" style="font-size:13px;line-height:1.9;color:var(--muted)"></div></div>
+    <div class="card"><div class="card-title">📅 Settimana Sport</div><div id="sport-week-rows"></div></div>
+  </div>
+
+  <!-- SHOPPING LIST -->
+  <div class="page" id="page-shop">
+    <div class="sl-filter-row" id="sl-filter-row"></div>
+    <div class="sl-stats" id="sl-stats"></div>
+    <div style="display:flex;gap:8px;margin-bottom:13px">
+      <button class="btn btn-p" style="font-size:13px;padding:10px;letter-spacing:.5px" onclick="generateShopList()">🔄 Genera da pasti</button>
+      <button class="btn btn-s" style="font-size:13px;padding:10px;letter-spacing:.5px;margin:0" onclick="clearDoneItems()">✓ Rimuovi spuntati</button>
+    </div>
+    <div id="sl-list"></div>
+    <div class="sl-add-row">
+      <input class="sl-add-inp" id="sl-add-inp" placeholder="Aggiungi articolo manuale..." onkeydown="if(event.key==='Enter')addManualItem()">
+      <button class="sl-add-btn" onclick="addManualItem()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="card-title">Dati Fisici</div>
+      <label class="lbl">Età</label><input class="inp" type="number" id="s-age">
+      <label class="lbl">Peso (kg)</label><input class="inp" type="number" id="s-weight">
+      <label class="lbl">Altezza (cm)</label><input class="inp" type="number" id="s-height">
+      <label class="lbl">Sesso</label>
+      <select class="inp" id="s-sex" style="appearance:none"><option value="m">Maschio</option><option value="f">Femmina</option></select>
+    </div>
+    <div class="card">
+      <div class="card-title">Obiettivo</div>
+      <div class="goal-grid" id="goal-grid">
+        <div class="goal-opt" data-g="cut" onclick="selGoal(this)"><span class="goal-emoji">🔥</span>Definizione</div>
+        <div class="goal-opt" data-g="bulk" onclick="selGoal(this)"><span class="goal-emoji">💪</span>Massa</div>
+        <div class="goal-opt" data-g="maintain" onclick="selGoal(this)"><span class="goal-emoji">⚖️</span>Mantenimento</div>
+        <div class="goal-opt" data-g="recomp" onclick="selGoal(this)"><span class="goal-emoji">🏋️</span>Recomposizione</div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Preferenze Alimentari</div><div class="chip-row" id="diet-chips"></div></div>
+    <button class="btn btn-p" onclick="saveProfile()">💾 Salva & Ricalcola</button>
+    <button class="btn btn-r" onclick="resetAll()">↩ Reset Completo</button>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<div class="bnav">
+  <div class="bnav-item active" onclick="goTab('dash')"><div class="bnav-icon">🏠</div><div class="bnav-lbl">Home</div></div>
+  <div class="bnav-item" onclick="goTab('meals')"><div class="bnav-icon">🍽️</div><div class="bnav-lbl">Pasti</div></div>
+  <div class="bnav-item" onclick="goTab('macro')"><div class="bnav-icon">📊</div><div class="bnav-lbl">Macro</div></div>
+  <div class="bnav-item" onclick="goTab('shop')"><div class="bnav-icon">🛒</div><div class="bnav-lbl">Spesa</div></div>
+  <div class="bnav-item" onclick="goTab('settings')"><div class="bnav-icon">👤</div><div class="bnav-lbl">Profilo</div></div>
+</div>
+
+<!-- MODAL: FOOD SEARCH -->
+<div class="modal-overlay" id="food-modal">
+  <div class="modal">
+    <div class="modal-title"><span>Aggiungi Alimento</span><span class="modal-close" onclick="closeModal('food-modal')">✕</span></div>
+    <input class="search-input" id="food-search" placeholder="Cerca alimento..." oninput="searchFood(this.value)" autocomplete="off">
+    <div id="food-results"></div>
+  </div>
+</div>
+
+<!-- MODAL: GRAM CALC -->
+<div class="modal-overlay" id="gram-modal">
+  <div class="modal">
+    <div class="modal-title"><span id="gm-name">–</span><span class="modal-close" onclick="closeModal('gram-modal')">✕</span></div>
+
+    <!-- Smart suggestion box -->
+    <div id="gm-smart-box" style="background:linear-gradient(135deg,rgba(232,255,58,.08),rgba(58,180,255,.06));border:1px solid rgba(232,255,58,.25);border-radius:12px;padding:13px;margin-bottom:13px;display:none">
+      <div style="font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">⚡ Grammatura Suggerita</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="gm-smart-reason">–</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-family:'Bebas Neue';font-size:36px;color:var(--accent)" id="gm-smart-grams">–</div>
+        <div style="font-size:12px;color:var(--muted)">grammi</div>
+        <button onclick="applySmartGrams()" style="margin-left:auto;padding:8px 16px;border-radius:9px;background:var(--accent);color:#000;font-family:'Bebas Neue';font-size:15px;letter-spacing:1px;border:none;cursor:pointer">USA</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;font-size:11px" id="gm-smart-preview"></div>
+    </div>
+
+    <!-- Remaining macros in meal -->
+    <div id="gm-remaining-box" style="background:var(--s2);border-radius:10px;padding:11px;margin-bottom:13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:7px">Macro rimanenti in questo pasto:</div>
+      <div style="display:flex;gap:10px;font-size:12px;font-weight:700" id="gm-remaining-vals">–</div>
+    </div>
+
+    <!-- Per 100g -->
+    <div style="background:var(--s2);border-radius:10px;padding:11px;margin-bottom:13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:7px">Per 100g:</div>
+      <div style="display:flex;gap:14px;font-size:13px;font-weight:700">
+        <span style="color:var(--pc)">P <span id="gm-p100">–</span>g</span>
+        <span style="color:var(--cc)">C <span id="gm-c100">–</span>g</span>
+        <span style="color:var(--fc)">G <span id="gm-f100">–</span>g</span>
+        <span style="color:var(--muted)">🔥 <span id="gm-k100">–</span></span>
+      </div>
+    </div>
+
+    <label class="lbl">Grammi (modifica manualmente)</label>
+    <input class="inp" type="number" id="gm-grams" placeholder="es. 150" oninput="updateGramCalc()">
+    <div style="background:rgba(232,255,58,.07);border:1px solid rgba(232,255,58,.18);border-radius:10px;padding:11px;margin-bottom:13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:5px">Apporto per questa quantità:</div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700">
+        <span style="color:var(--accent)" id="gm-out-k">–</span>
+        <span style="color:var(--pc)" id="gm-out-p">–</span>
+        <span style="color:var(--cc)" id="gm-out-c">–</span>
+        <span style="color:var(--fc)" id="gm-out-f">–</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:9px;text-transform:uppercase;letter-spacing:.5px">Calcola da un macro specifico:</div>
+    <div style="display:flex;gap:7px;margin-bottom:13px">
+      <div style="flex:1"><label class="lbl" style="font-size:9px">Prot (g)</label><input class="inp" type="number" id="gm-want-p" oninput="calcFromMacro('p')" style="margin:0;padding:9px;text-align:center"></div>
+      <div style="flex:1"><label class="lbl" style="font-size:9px">Carb (g)</label><input class="inp" type="number" id="gm-want-c" oninput="calcFromMacro('c')" style="margin:0;padding:9px;text-align:center"></div>
+      <div style="flex:1"><label class="lbl" style="font-size:9px">Kcal</label><input class="inp" type="number" id="gm-want-k" oninput="calcFromMacro('k')" style="margin:0;padding:9px;text-align:center"></div>
+    </div>
+    <button class="btn btn-p" onclick="confirmAddFood()">➕ Aggiungi al Pasto</button>
+  </div>
+</div>
+
+<!-- MODAL: MACRO EDITOR -->
+<div class="modal-overlay" id="macro-modal">
+  <div class="modal">
+    <div class="modal-title"><span>Modifica Macro & Kcal</span><span class="modal-close" onclick="closeModal('macro-modal')">✕</span></div>
+    <div style="background:rgba(232,255,58,.06);border:1px solid rgba(232,255,58,.15);border-radius:10px;padding:11px;margin-bottom:13px;font-size:12px;color:var(--muted);line-height:1.7">⚡ Cambia kcal → macro ricalcolati · Cambia macro → kcal aggiornate</div>
+    <label class="lbl">Calorie Target</label>
+    <div class="me-row"><div class="me-dot" style="background:var(--accent)"></div><div class="me-lbl">Kcal</div><input class="me-inp" type="number" id="me-kcal" oninput="onKcalChange()"><div class="me-unit">kcal</div></div>
+    <div class="divider"></div>
+    <label class="lbl">Macro singoli</label>
+    <div class="me-row"><div class="me-dot" style="background:var(--pc)"></div><div class="me-lbl">Proteine</div><input class="me-inp" type="number" id="me-prot" oninput="onMacroChange()"><div class="me-unit">g</div></div>
+    <div class="me-row"><div class="me-dot" style="background:var(--cc)"></div><div class="me-lbl">Carboidrati</div><input class="me-inp" type="number" id="me-carb" oninput="onMacroChange()"><div class="me-unit">g</div></div>
+    <div class="me-row"><div class="me-dot" style="background:var(--fc)"></div><div class="me-lbl">Grassi</div><input class="me-inp" type="number" id="me-fat" oninput="onMacroChange()"><div class="me-unit">g</div></div>
+    <div class="me-row"><div class="me-dot" style="background:var(--fbc)"></div><div class="me-lbl">Fibre</div><input class="me-inp" type="number" id="me-fib"><div class="me-unit">g</div></div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:14px"><span>Kcal calcolate:</span><span id="me-kcal-calc" style="font-weight:700;color:var(--accent)">–</span></div>
+    <button class="btn btn-p" onclick="saveMacroEdit()">✅ Applica</button>
+    <button class="btn btn-s" onclick="resetMacroEdit()">↩ Ricalcola automatico</button>
+  </div>
+</div>
+
+<!-- MODAL: RENAME MEAL -->
+<div class="modal-overlay" id="rename-modal">
+  <div class="modal">
+    <div class="modal-title"><span>Modifica Pasto</span><span class="modal-close" onclick="closeModal('rename-modal')">✕</span></div>
+    <label class="lbl">Nome pasto</label>
+    <input class="inp" type="text" id="rename-inp" placeholder="es. Colazione, Pre-workout...">
+    <label class="lbl">Orario</label>
+    <input class="inp" type="time" id="rename-time">
+    <button class="btn btn-p" onclick="saveRename()">✅ Salva</button>
+  </div>
+</div>
+
+<!-- MODAL: NOTE -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div class="modal-title"><span id="note-meal-title">Nota</span><span class="modal-close" onclick="closeModal('note-modal')">✕</span></div>
+    <label class="lbl">Promemoria / nota</label>
+    <textarea class="inp" id="note-inp" rows="4" placeholder="es. Prepara il riso la sera prima..." style="resize:none;line-height:1.6"></textarea>
+    <button class="btn btn-p" onclick="saveNote()">✅ Salva</button>
+    <button class="btn btn-s" onclick="deleteNote()">🗑 Rimuovi nota</button>
+  </div>
+</div>
+
+<!-- MODAL: COPY DAY -->
+<div class="modal-overlay" id="copy-modal">
+  <div class="modal">
+    <div class="modal-title"><span>Copia Piano Pasti</span><span class="modal-close" onclick="closeModal('copy-modal')">✕</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:13px">Copia il piano di <b id="copy-from-lbl" style="color:var(--accent)">–</b> su:</div>
+    <div class="copy-grid" id="copy-grid"></div>
+  </div>
+</div>
+
+<script>
+const FOODS=[
+  {n:'Petto di pollo',k:165,p:31,c:0,f:3.6},{n:'Petto di tacchino',k:135,p:29,c:0,f:1.5},
+  {n:'Manzo magro',k:176,p:26,c:0,f:7},{n:'Salmone',k:208,p:20,c:0,f:13},
+  {n:'Tonno in acqua',k:108,p:24,c:0,f:1},{n:'Merluzzo',k:82,p:18,c:0,f:0.7},
+  {n:'Uova intere',k:143,p:13,c:1,f:10},{n:'Albume d\'uovo',k:52,p:11,c:0.7,f:0.2},
+  {n:'Prosciutto cotto',k:145,p:19,c:1,f:7},{n:'Tonno fresco',k:144,p:23,c:0,f:5.5},
+  {n:'Ricotta vaccina',k:136,p:9,c:3.5,f:9.5},{n:'Yogurt greco 0%',k:57,p:10,c:4,f:0.2},
+  {n:'Fiocchi di latte',k:105,p:11,c:3.3,f:4.3},{n:'Parmigiano',k:392,p:33,c:0,f:28},
+  {n:'Mozzarella',k:250,p:18,c:2.2,f:19},{n:'Riso bianco cotto',k:130,p:2.7,c:28,f:0.3},
+  {n:'Riso integrale cotto',k:111,p:2.6,c:23,f:0.9},{n:'Pasta semola cotta',k:158,p:5.8,c:31,f:0.9},
+  {n:'Pasta integrale cotta',k:124,p:5.3,c:25,f:1.1},{n:'Avena secca',k:389,p:17,c:66,f:7},
+  {n:'Pane integrale',k:247,p:9,c:45,f:3},{n:'Pane bianco',k:265,p:8,c:53,f:2},
+  {n:'Patate bollite',k:87,p:2,c:20,f:0.1},{n:'Quinoa cotta',k:120,p:4.4,c:21,f:1.9},
+  {n:'Farro cotto',k:130,p:5,c:26,f:0.7},{n:'Banana',k:89,p:1.1,c:23,f:0.3},
+  {n:'Mela',k:52,p:0.3,c:14,f:0.2},{n:'Arancia',k:47,p:0.9,c:12,f:0.1},
+  {n:'Datteri secchi',k:282,p:2.5,c:75,f:0.4},{n:'Frutti di bosco',k:57,p:0.7,c:14,f:0.3},
+  {n:'Broccoli',k:34,p:2.8,c:7,f:0.4},{n:'Spinaci',k:23,p:2.9,c:3.6,f:0.4},
+  {n:'Insalata mista',k:20,p:1.5,c:3,f:0.2},{n:'Zucchine',k:17,p:1.2,c:3.1,f:0.3},
+  {n:'Pomodori',k:18,p:0.9,c:3.9,f:0.2},{n:'Carote',k:41,p:0.9,c:10,f:0.2},
+  {n:'Verdure miste',k:25,p:1.5,c:4,f:0.3},{n:'Olio EVO',k:884,p:0,c:0,f:100},
+  {n:'Avocado',k:160,p:2,c:9,f:15},{n:'Mandorle',k:579,p:21,c:22,f:50},
+  {n:'Noci',k:654,p:15,c:14,f:65},{n:'Burro di arachidi',k:588,p:25,c:20,f:50},
+  {n:'Semi di chia',k:486,p:17,c:42,f:31},{n:'Ceci cotti',k:164,p:8.9,c:27,f:2.6},
+  {n:'Lenticchie cotte',k:116,p:9,c:20,f:0.4},{n:'Fagioli neri cotti',k:132,p:8.9,c:24,f:0.5},
+  {n:'Tofu',k:76,p:8,c:1.9,f:4.8},{n:'Edamame',k:121,p:11,c:10,f:5.2},
+  {n:'Whey Protein',k:400,p:80,c:8,f:5},{n:'Caseina',k:370,p:75,c:7,f:3},
+  {n:'Miele',k:304,p:0.3,c:82,f:0},{n:'Cioccolato 85%',k:598,p:8,c:22,f:52},
+  {n:'Crackers integrali',k:408,p:9.5,c:66,f:10},
+];
+const WEEK=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const DK=['lun','mar','mer','gio','ven','sab','dom'];
+const SPORT=[{s:'BJJ 1.5h + Pesi 1h',x:820},{s:'MMA 1.5h',x:700},{s:'K1 1.5h',x:680},{s:'BJJ 1.5h + Pesi 1h',x:820},{s:'K1 1.5h',x:680},{s:'Pesi 1h',x:400},{s:'Riposo',x:150}];
+const GOALS={cut:'Definizione 🔥',bulk:'Massa 💪',maintain:'Mantenimento ⚖️',recomp:'Recomposizione 🏋️'};
+const DIETS=['Vegetariano','Vegano','Senza glutine','Senza lattosio'];
+const TIPS=['Con BJJ + Pesi, distribuisci 30–40g di proteine ogni 3h su 5 pasti: la sintesi proteica funziona meglio così.','Pre-allenamento: carb a IG medio-alto 60 min prima. Post: prot + carb entro 30 min dalla fine.','Il tuo TDEE è altissimo per un 75kg. Mangiare abbastanza è importante quanto allenarsi bene.','La creatina (5g/die) migliora potenza esplosiva nel K1 e resistenza nel grappling. Nessun ciclo necessario.','Nei giorni di BJJ + Pesi aumenta i carb del 15–20% rispetto al target normale.','Il sonno è il tuo anabolico più potente: 8h aumentano GH e testosterone del 25–40%.','Aggiungi 500ml d\'acqua per ogni ora di allenamento intenso. Con 6 sessioni/week arrivi a 4–4.5L/die.'];
+const DEF={age:22,weight:75,height:178,sex:'m',goal:'cut',diet:[]};
+let S={},meals={},wc=0,cd=(()=>{let d=new Date().getDay();return d===0?6:d-1;})();
+let activeMeal=null,gramFood=null,renameMeal=null,noteMeal=null,openM={},dragId=null;
+
+function load(){S=JSON.parse(localStorage.getItem('ff_s')||'null')||{...DEF};meals=JSON.parse(localStorage.getItem('ff_m')||'null')||buildDef();wc=parseInt(localStorage.getItem('ff_w')||'0');}
+function sv(){localStorage.setItem('ff_s',JSON.stringify(S));localStorage.setItem('ff_m',JSON.stringify(meals));localStorage.setItem('ff_w',wc);}
+function uid(){return Math.random().toString(36).substr(2,9);}
+function bmrV(p){return p.sex==='m'?10*p.weight+6.25*p.height-5*p.age+5:10*p.weight+6.25*p.height-5*p.age-161;}
+function tdeeV(p){return Math.round(bmrV(p)*1.9);}
+function kcalT(){if(S.kcalOv)return S.kcalOv;const b=tdeeV(S);if(S.goal==='cut')return Math.round(b-400);if(S.goal==='bulk')return Math.round(b+350);if(S.goal==='recomp')return Math.round(b-150);return b;}
+function macT(){if(S.macOv)return S.macOv;const k=kcalT(),w=S.weight;let p,f,c,fb;if(S.goal==='cut'){p=Math.round(w*2.2);f=Math.round(w*1.0);c=Math.max(50,Math.round((k-p*4-f*9)/4));fb=30;}else if(S.goal==='bulk'){p=Math.round(w*2.0);f=Math.round(w*1.1);c=Math.max(50,Math.round((k-p*4-f*9)/4));fb=35;}else if(S.goal==='recomp'){p=Math.round(w*2.3);f=Math.round(w*0.9);c=Math.max(50,Math.round((k-p*4-f*9)/4));fb=30;}else{p=Math.round(w*1.8);f=Math.round(w*1.0);c=Math.max(50,Math.round((k-p*4-f*9)/4));fb=30;}return{prot:p,carb:c,fat:f,fib:fb};}
+function mFg(fd,g){const r=g/100;return{k:Math.round(fd.k*r),p:Math.round(fd.p*r*10)/10,c:Math.round(fd.c*r*10)/10,f:Math.round(fd.f*r*10)/10};}
+function mTot(meal){let k=0,p=0,c=0,f=0;meal.foods.forEach(fi=>{const fd=FOODS.find(x=>x.n===fi.food);if(!fd)return;const m=mFg(fd,fi.g);k+=m.k;p+=m.p;c+=m.c;f+=m.f;});return{k:Math.round(k),p:Math.round(p*10)/10,c:Math.round(c*10)/10,f:Math.round(f*10)/10};}
+function dTot(di){const ms=meals[DK[di]]||[];let k=0,p=0,c=0,f=0;ms.forEach(m=>{const t=mTot(m);k+=t.k;p+=t.p;c+=t.c;f+=t.f;});return{k:Math.round(k),p:Math.round(p*10)/10,c:Math.round(c*10)/10,f:Math.round(f*10)/10};}
+
+function mkF(arr){return arr.map(f=>({...f,id:uid()}));}
+function buildDef(){const m={};DK.forEach((dk,di)=>{m[dk]=defDay(di);});return m;}
+function defDay(di){
+  const plans=[
+    [{name:'Colazione',time:'07:30',note:'',foods:mkF([{food:'Avena secca',g:80},{food:'Uova intere',g:200},{food:'Banana',g:120},{food:'Miele',g:15}])},
+     {name:'Pranzo',time:'12:30',note:'',foods:mkF([{food:'Riso bianco cotto',g:200},{food:'Petto di pollo',g:180},{food:'Broccoli',g:150},{food:'Olio EVO',g:10}])},
+     {name:'Pre-Allenamento',time:'16:30',note:'Mangia 60 min prima del training',foods:mkF([{food:'Pane integrale',g:60},{food:'Tonno in acqua',g:100},{food:'Banana',g:100}])},
+     {name:'Post-Workout',time:'20:00',note:'Entro 30 min dalla fine del training',foods:mkF([{food:'Riso bianco cotto',g:150},{food:'Petto di pollo',g:200},{food:'Yogurt greco 0%',g:150}])},
+     {name:'Spuntino Serale',time:'22:00',note:'',foods:mkF([{food:'Ricotta vaccina',g:150},{food:'Frutti di bosco',g:80}])}],
+    [{name:'Colazione',time:'07:30',note:'',foods:mkF([{food:'Pane integrale',g:80},{food:'Yogurt greco 0%',g:200},{food:'Miele',g:15},{food:'Frutti di bosco',g:100}])},
+     {name:'Pranzo',time:'13:00',note:'',foods:mkF([{food:'Pasta semola cotta',g:200},{food:'Tonno in acqua',g:140},{food:'Olio EVO',g:10},{food:'Pomodori',g:100}])},
+     {name:'Spuntino',time:'16:00',note:'',foods:mkF([{food:'Fiocchi di latte',g:150},{food:'Banana',g:120}])},
+     {name:'Pre-MMA',time:'17:30',note:'Solo carb veloci, 30 min prima',foods:mkF([{food:'Datteri secchi',g:40},{food:'Banana',g:100}])},
+     {name:'Post-MMA + Cena',time:'21:00',note:'',foods:mkF([{food:'Riso bianco cotto',g:200},{food:'Salmone',g:180},{food:'Spinaci',g:150},{food:'Olio EVO',g:10}])}],
+  ];
+  return (plans[di]||plans[di%2]).map(m=>({id:uid(),...m}));
+}
+
+function renderDash(){
+  const b=Math.round(bmrV(S)),td=tdeeV(S),k=kcalT(),mac=macT();
+  document.getElementById('dash-goal-tag').textContent=GOALS[S.goal];
+  document.getElementById('dash-kcal').textContent=k;
+  document.getElementById('dash-bmr-row').textContent='BMR '+b+' · TDEE '+td+' kcal';
+  document.getElementById('kcal-ring').style.strokeDashoffset=377-377*Math.min(1,k/(td+300));
+  const bars=[{l:'Proteine',v:mac.prot,max:200,c:'var(--pc)'},{l:'Carb',v:mac.carb,max:600,c:'var(--cc)'},{l:'Grassi',v:mac.fat,max:150,c:'var(--fc)'},{l:'Fibre',v:mac.fib,max:50,c:'var(--fbc)'}];
+  document.getElementById('dash-mbars').innerHTML=bars.map(b=>'<div class="mbar-row"><div class="mbar-lbl" style="color:'+b.c+'">'+b.l+'</div><div class="mbar-track"><div class="mbar-fill" style="width:'+Math.min(100,b.v/b.max*100)+'%;background:'+b.c+'"></div></div><div class="mbar-val">'+b.v+'g</div></div>').join('');
+  document.getElementById('dash-pie').innerHTML='<div class="pie-seg" style="background:var(--pc);flex:'+mac.prot*4+'"></div><div class="pie-seg" style="background:var(--cc);flex:'+mac.carb*4+'"></div><div class="pie-seg" style="background:var(--fc);flex:'+mac.fat*9+'"></div><div class="pie-seg" style="background:var(--fbc);flex:'+mac.fib*2+'"></div>';
+  const dt=dTot(cd);
+  const pct=Math.min(110,dt.k/k*100);
+  const fill=document.getElementById('prog-fill');
+  fill.style.width=Math.min(100,pct)+'%';fill.classList.toggle('over',pct>100);
+  document.getElementById('prog-val').textContent=dt.k+' / '+k+' kcal';
+  const rem=k-dt.k;
+  document.getElementById('prog-rem').textContent=rem>0?'Mancano '+rem+' kcal al target':(rem===0?'✅ Target raggiunto!':'⚠️ Superato di '+Math.abs(rem)+' kcal');
+  document.getElementById('prog-segs').innerHTML='<div class="prog-seg" style="background:var(--pc);flex:'+dt.p*4+'"></div><div class="prog-seg" style="background:var(--cc);flex:'+dt.c*4+'"></div><div class="prog-seg" style="background:var(--fc);flex:'+dt.f*9+'"></div>';
+  document.getElementById('water-dots').innerHTML=Array.from({length:7},(_,i)=>'<div class="wdot'+(i<wc?' filled':'')+'" onclick="toggleW('+i+')">'+(i<wc?'💧':'○')+'</div>').join('');
+  document.getElementById('water-lbl').textContent=(wc*0.5).toFixed(1)+' / 3.5L';
+  document.getElementById('dash-tip').textContent=TIPS[new Date().getDate()%TIPS.length];
+}
+function toggleW(i){wc=i<wc?i:i+1;sv();renderDash();}
+
+function renderMeals(){
+  document.getElementById('day-pills').innerHTML=WEEK.map((d,i)=>'<div class="dpill'+(i===cd?' active':'')+'" onclick="setDay('+i+')">'+d.substring(0,3)+'<small>+'+SPORT[i].x+'kcal</small></div>').join('');
+  const ms=meals[DK[cd]]||[];
+  document.getElementById('meals-list').innerHTML=ms.map(meal=>{
+    const tot=mTot(meal);const isOpen=openM[meal.id];
+    return '<div class="meal-card" id="mc-'+meal.id+'" draggable="true" ondragstart="dStart(event,\''+meal.id+'\')" ondragover="dOver(event,\''+meal.id+'\')" ondrop="dDrop(event,\''+meal.id+'\')" ondragleave="dLeave(\''+meal.id+'\')">'+
+      '<div class="meal-hdr" onclick="toggleMeal(\''+meal.id+'\')">'+
+        '<span class="meal-drag" onclick="event.stopPropagation()">⠿</span>'+
+        '<div class="meal-info">'+
+          '<div class="meal-name-row"><div class="meal-name">'+meal.name+'</div><span class="meal-edit-btn" onclick="event.stopPropagation();openRename(\''+meal.id+'\')">✏️</span></div>'+
+          '<div class="meal-meta">⏰ <span style="text-decoration:underline dotted;cursor:pointer" onclick="event.stopPropagation();openRename(\''+meal.id+'\')">'+meal.time+'</span> · '+SPORT[cd].s+'</div>'+
+        '</div>'+
+        '<div class="meal-right">'+
+          '<div class="meal-badge">'+tot.k+' kcal</div>'+
+          '<span class="meal-del" onclick="event.stopPropagation();delMeal(\''+meal.id+'\')">✕</span>'+
+          '<span class="meal-chev'+(isOpen?' open':'')+'">▾</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="meal-body'+(isOpen?' open':'')+'" id="mb-'+meal.id+'">'+
+        '<div class="meal-note" onclick="openNote(\''+meal.id+'\')">'+( meal.note||'')+'</div>'+
+        meal.foods.map(fi=>renderFR(fi,meal.id)).join('')+
+        '<button class="add-food-btn" onclick="openFoodM(\''+meal.id+'\')">+ Aggiungi alimento</button>'+
+        '<div class="meal-tots"><span>P <b style="color:var(--pc)">'+tot.p+'g</b></span><span>C <b style="color:var(--cc)">'+tot.c+'g</b></span><span>G <b style="color:var(--fc)">'+tot.f+'g</b></span><span style="margin-left:auto;color:var(--accent);font-weight:700">'+tot.k+' kcal</span></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  renderDash();
+}
+function renderFR(fi,mid){
+  const fd=FOODS.find(x=>x.n===fi.food);
+  if(!fd)return'<div class="food-row"><div class="food-info"><div class="food-name-t">'+fi.food+'</div></div><div class="food-gram">'+fi.g+'g</div><div class="food-acts"><button class="fbtn" style="color:var(--red)" onclick="rmFood(\''+fi.id+'\',\''+mid+'\')">✕</button></div></div>';
+  const m=mFg(fd,fi.g);
+  return'<div class="food-row"><div class="food-info"><div class="food-name-t">'+fi.food+'</div><div class="food-mac-t">'+m.k+'kcal · P'+m.p+'g · C'+m.c+'g · G'+m.f+'g</div></div><div class="food-gram">'+fi.g+'g</div><div class="food-acts"><button class="fbtn" onclick="openGEdit(\''+fi.id+'\',\''+mid+'\')">✏️</button><button class="fbtn" style="color:var(--red)" onclick="rmFood(\''+fi.id+'\',\''+mid+'\')">✕</button></div></div>';
+}
+function toggleMeal(id){openM[id]=!openM[id];renderMeals();}
+function setDay(di){cd=di;renderMeals();}
+function addMeal(){const m={id:uid(),name:'Nuovo Pasto',time:'12:00',note:'',foods:[]};meals[DK[cd]].push(m);openM[m.id]=true;sv();renderMeals();}
+function delMeal(id){if(!confirm('Eliminare questo pasto?'))return;meals[DK[cd]]=meals[DK[cd]].filter(m=>m.id!==id);delete openM[id];sv();renderMeals();}
+
+function dStart(e,id){dragId=id;e.dataTransfer.effectAllowed='move';}
+function dOver(e,id){e.preventDefault();if(id!==dragId)document.getElementById('mc-'+id)?.classList.add('drag-over');}
+function dLeave(id){document.getElementById('mc-'+id)?.classList.remove('drag-over');}
+function dDrop(e,tid){e.preventDefault();document.getElementById('mc-'+tid)?.classList.remove('drag-over');if(!dragId||dragId===tid)return;const ms=meals[DK[cd]];const fi=ms.findIndex(m=>m.id===dragId),ti=ms.findIndex(m=>m.id===tid);if(fi<0||ti<0)return;const[item]=ms.splice(fi,1);ms.splice(ti,0,item);dragId=null;sv();renderMeals();}
+
+function openRename(id){renameMeal=id;const meal=meals[DK[cd]].find(m=>m.id===id);document.getElementById('rename-inp').value=meal.name;document.getElementById('rename-time').value=meal.time;openModal('rename-modal');setTimeout(()=>document.getElementById('rename-inp').focus(),300);}
+function saveRename(){const meal=meals[DK[cd]].find(m=>m.id===renameMeal);if(!meal)return;const n=document.getElementById('rename-inp').value.trim();const t=document.getElementById('rename-time').value;if(n)meal.name=n;if(t)meal.time=t;openM[renameMeal]=true;sv();closeModal('rename-modal');renderMeals();}
+
+function openNote(id){noteMeal=id;const meal=meals[DK[cd]].find(m=>m.id===id);document.getElementById('note-meal-title').textContent=meal.name;document.getElementById('note-inp').value=meal.note||'';openModal('note-modal');setTimeout(()=>document.getElementById('note-inp').focus(),300);}
+function saveNote(){const meal=meals[DK[cd]].find(m=>m.id===noteMeal);if(meal)meal.note=document.getElementById('note-inp').value;openM[noteMeal]=true;sv();closeModal('note-modal');renderMeals();}
+function deleteNote(){const meal=meals[DK[cd]].find(m=>m.id===noteMeal);if(meal)meal.note='';openM[noteMeal]=true;sv();closeModal('note-modal');renderMeals();}
+
+function openCopyDay(){document.getElementById('copy-from-lbl').textContent=WEEK[cd];document.getElementById('copy-grid').innerHTML=WEEK.map((d,i)=>'<div class="copy-opt'+(i===cd?' self':'')+'"'+(i!==cd?' onclick="copyDay('+i+')"':'')+'>'+d+'<small style="display:block;font-size:10px;opacity:.6;margin-top:2px">'+(i===cd?'(attuale)':SPORT[i].s.substring(0,14))+'</small></div>').join('');openModal('copy-modal');}
+function copyDay(ti){if(!confirm('Copiare il piano di '+WEEK[cd]+' su '+WEEK[ti]+'? Sovrascrive i pasti esistenti.'))return;const src=JSON.parse(JSON.stringify(meals[DK[cd]]));src.forEach(m=>{m.id=uid();m.foods.forEach(f=>f.id=uid());});meals[DK[ti]]=src;sv();closeModal('copy-modal');alert('✅ Piano copiato su '+WEEK[ti]+'!');}
+
+function openFoodM(mid){activeMeal=mid;document.getElementById('food-search').value='';searchFood('');openModal('food-modal');setTimeout(()=>document.getElementById('food-search').focus(),300);}
+function searchFood(q){const res=q.length<1?FOODS.slice(0,14):FOODS.filter(f=>f.n.toLowerCase().includes(q.toLowerCase()));document.getElementById('food-results').innerHTML=res.slice(0,14).map(f=>'<div class="food-result" onclick="selFood(\''+f.n+'\')"><div class="fr-name">'+f.n+'</div><div class="fr-macs"><span class="fr-m" style="color:var(--accent)">'+f.k+'kcal</span><span class="fr-m" style="color:var(--pc)">P'+f.p+'g</span><span class="fr-m" style="color:var(--cc)">C'+f.c+'g</span><span class="fr-m" style="color:var(--fc)">G'+f.f+'g</span></div></div>').join('');}
+function selFood(name){closeModal('food-modal');const fd=FOODS.find(f=>f.n===name);gramFood={...fd,_mid:activeMeal,_eid:null};document.getElementById('gm-grams').value='';openGModal();}
+
+// ── MEAL TYPE DETECTION ──────────────────────────
+// Keywords to identify meal type from name
+function getMealType(mealName){
+  const n=mealName.toLowerCase();
+  if(n.includes('colazione')||n.includes('mattina'))return'breakfast';
+  if(n.includes('pre')||n.includes('prima'))return'pre';
+  if(n.includes('post')||n.includes('dopo')||n.includes('workout')||n.includes('recovery'))return'post';
+  if(n.includes('cena')||n.includes('sera'))return'dinner';
+  if(n.includes('pranzo'))return'lunch';
+  if(n.includes('spuntino')||n.includes('snack'))return'snack';
+  return'lunch'; // default
+}
+
+// Macro % distribution per meal type (prot%, carb%, fat%)
+const MEAL_MACRO_SPLIT={
+  breakfast: {p:0.22, c:0.30, f:0.20, k:0.22},
+  pre:       {p:0.12, c:0.28, f:0.10, k:0.20},
+  post:      {p:0.28, c:0.25, f:0.10, k:0.23},
+  lunch:     {p:0.25, c:0.22, f:0.22, k:0.25},
+  dinner:    {p:0.25, c:0.12, f:0.28, k:0.20},
+  snack:     {p:0.13, c:0.13, f:0.10, k:0.10},
+};
+
+// Get meal target macros based on type
+function getMealTargetMacros(meal){
+  const type=getMealType(meal.name);
+  const split=MEAL_MACRO_SPLIT[type];
+  const dayMac=macT();
+  const dayKcal=kcalT();
+  return{
+    p: Math.round(dayMac.prot * split.p),
+    c: Math.round(dayMac.carb * split.c),
+    f: Math.round(dayMac.fat  * split.f),
+    k: Math.round(dayKcal     * split.k),
+    type: type
+  };
+}
+
+// Get remaining macros in a meal (target - already inserted)
+function getMealRemaining(meal){
+  const target=getMealTargetMacros(meal);
+  const already=mTot(meal);
+  return{
+    p: Math.max(0, target.p - already.p),
+    c: Math.max(0, target.c - already.c),
+    f: Math.max(0, target.f - already.f),
+    k: Math.max(0, target.k - already.k),
+    type: target.type,
+    targetP: target.p, targetC: target.c, targetF: target.f, targetK: target.k,
+    alreadyP: already.p, alreadyC: already.c, alreadyF: already.f, alreadyK: already.k,
+  };
+}
+
+// Smart gram suggestion: find best grams to cover remaining macros
+function calcSmartGrams(fd, meal){
+  const rem=getMealRemaining(meal);
+  // Determine which macro is most "relevant" for this food
+  // Calculate grams needed per macro
+  const candidates=[];
+  if(fd.p>1) candidates.push({g:Math.round(rem.p/fd.p*100), basis:'proteine', rem:rem.p, unit:'g'});
+  if(fd.c>1) candidates.push({g:Math.round(rem.c/fd.c*100), basis:'carboidrati', rem:rem.c, unit:'g'});
+  if(fd.f>2) candidates.push({g:Math.round(rem.f/fd.f*100), basis:'grassi', rem:rem.f, unit:'g'});
+  if(fd.k>5) candidates.push({g:Math.round(rem.k/fd.k*100), basis:'calorie', rem:rem.k, unit:'kcal'});
+
+  if(!candidates.length) return null;
+
+  // Pick the candidate whose food macro % contribution is highest
+  // i.e. the macro this food is "best at"
+  const macroStrengths=candidates.map(c=>{
+    const ratio = c.basis==='proteine'?fd.p/fd.k*400:
+                  c.basis==='carboidrati'?fd.c/fd.k*400:
+                  c.basis==='grassi'?fd.f/fd.k*900:1;
+    return {...c, strength: ratio};
+  });
+  macroStrengths.sort((a,b)=>b.strength-a.strength);
+  const best=macroStrengths[0];
+
+  // Clamp to reasonable serving size (20g–500g)
+  const g=Math.min(500, Math.max(20, best.g||100));
+  return{g, basis:best.basis, remVal:Math.round(best.rem), unit:best.unit};
+}
+function openGEdit(fid,mid){const meal=meals[DK[cd]].find(m=>m.id===mid);const fi=meal.foods.find(f=>f.id===fid);const fd=FOODS.find(f=>f.n===fi.food);if(!fd)return;gramFood={...fd,_mid:mid,_eid:fid};document.getElementById('gm-grams').value=fi.g;openGModal(fi.g);}
+function openGModal(pre){
+  document.getElementById('gm-name').textContent=gramFood.n;
+  document.getElementById('gm-p100').textContent=gramFood.p;
+  document.getElementById('gm-c100').textContent=gramFood.c;
+  document.getElementById('gm-f100').textContent=gramFood.f;
+  document.getElementById('gm-k100').textContent=gramFood.k;
+  if(!pre){document.getElementById('gm-grams').value='';}
+  document.getElementById('gm-want-p').value='';
+  document.getElementById('gm-want-c').value='';
+  document.getElementById('gm-want-k').value='';
+
+  // Show remaining macros & smart suggestion
+  const meal=meals[DK[cd]].find(m=>m.id===gramFood._mid);
+  if(meal && !pre){
+    const rem=getMealRemaining(meal);
+    const typeLabels={breakfast:'Colazione',pre:'Pre-workout',post:'Post-workout',lunch:'Pranzo',dinner:'Cena',snack:'Spuntino'};
+    document.getElementById('gm-remaining-vals').innerHTML=
+      '<span style="color:var(--pc)">P <b>'+rem.targetP+'g</b> <span style="opacity:.5">(già '+rem.alreadyP+'g)</span></span>'+
+      '<span style="color:var(--cc)">C <b>'+rem.targetC+'g</b> <span style="opacity:.5">(già '+rem.alreadyC+'g)</span></span>'+
+      '<span style="color:var(--fc)">G <b>'+rem.targetF+'g</b> <span style="opacity:.5">(già '+rem.alreadyF+'g)</span></span>'+
+      '<span style="color:var(--muted)">'+typeLabels[rem.type]+'</span>';
+
+    const smart=calcSmartGrams(gramFood, meal);
+    if(smart && smart.g>0){
+      document.getElementById('gm-smart-box').style.display='block';
+      document.getElementById('gm-smart-grams').textContent=smart.g;
+      document.getElementById('gm-smart-reason').textContent=
+        'Per coprire i '+smart.remVal+smart.unit+' rimanenti di '+smart.basis+' in questo pasto ('+typeLabels[rem.type]+')';
+      const prev=mFg(gramFood,smart.g);
+      document.getElementById('gm-smart-preview').innerHTML=
+        '<span style="color:var(--accent)">🔥 '+prev.k+'kcal</span>'+
+        '<span style="color:var(--pc)">P '+prev.p+'g</span>'+
+        '<span style="color:var(--cc)">C '+prev.c+'g</span>'+
+        '<span style="color:var(--fc)">G '+prev.f+'g</span>';
+    } else {
+      document.getElementById('gm-smart-box').style.display='none';
+    }
+  } else {
+    document.getElementById('gm-smart-box').style.display='none';
+    document.getElementById('gm-remaining-vals').innerHTML='<span style="color:var(--muted)">Modifica quantità esistente</span>';
+  }
+
+  updateGramCalc();
+  openModal('gram-modal');
+}
+
+function applySmartGrams(){
+  const gEl=document.getElementById('gm-smart-grams');
+  const g=parseInt(gEl.textContent)||0;
+  if(g>0){document.getElementById('gm-grams').value=g;updateGramCalc();}
+}
+function updateGramCalc(){const g=parseFloat(document.getElementById('gm-grams').value)||0;if(!gramFood)return;const m=mFg(gramFood,g);document.getElementById('gm-out-k').textContent=m.k+' kcal';document.getElementById('gm-out-p').textContent='P '+m.p+'g';document.getElementById('gm-out-c').textContent='C '+m.c+'g';document.getElementById('gm-out-f').textContent='G '+m.f+'g';}
+function calcFromMacro(type){if(!gramFood)return;const v=parseFloat(document.getElementById('gm-want-'+type).value)||0;let g=0;if(type==='p')g=gramFood.p>0?Math.round(v/gramFood.p*100):0;if(type==='c')g=gramFood.c>0?Math.round(v/gramFood.c*100):0;if(type==='k')g=gramFood.k>0?Math.round(v/gramFood.k*100):0;document.getElementById('gm-grams').value=g;updateGramCalc();}
+function confirmAddFood(){const g=parseFloat(document.getElementById('gm-grams').value);if(!g||g<=0){alert('Inserisci una quantità valida!');return;}const meal=meals[DK[cd]].find(m=>m.id===gramFood._mid);if(!meal)return;if(gramFood._eid){const fi=meal.foods.find(f=>f.id===gramFood._eid);if(fi)fi.g=Math.round(g);}else{meal.foods.push({food:gramFood.n,g:Math.round(g),id:uid()});}openM[gramFood._mid]=true;sv();closeModal('gram-modal');renderMeals();}
+function rmFood(fid,mid){const meal=meals[DK[cd]].find(m=>m.id===mid);meal.foods=meal.foods.filter(f=>f.id!==fid);openM[mid]=true;sv();renderMeals();}
+
+function openMacroEditor(){const k=kcalT(),mac=macT();document.getElementById('me-kcal').value=k;document.getElementById('me-prot').value=mac.prot;document.getElementById('me-carb').value=mac.carb;document.getElementById('me-fat').value=mac.fat;document.getElementById('me-fib').value=mac.fib;updateMeCalc();openModal('macro-modal');}
+function onKcalChange(){const k=parseFloat(document.getElementById('me-kcal').value)||0,w=S.weight,p=Math.round(w*2.2),f=Math.round(w*1.0),c=Math.max(50,Math.round((k-p*4-f*9)/4));document.getElementById('me-prot').value=p;document.getElementById('me-carb').value=c;document.getElementById('me-fat').value=f;updateMeCalc();}
+function onMacroChange(){updateMeCalc();}
+function updateMeCalc(){const p=parseFloat(document.getElementById('me-prot').value)||0,c=parseFloat(document.getElementById('me-carb').value)||0,f=parseFloat(document.getElementById('me-fat').value)||0;document.getElementById('me-kcal-calc').textContent=Math.round(p*4+c*4+f*9)+' kcal';}
+function saveMacroEdit(){S.kcalOv=parseInt(document.getElementById('me-kcal').value)||kcalT();S.macOv={prot:parseInt(document.getElementById('me-prot').value)||0,carb:parseInt(document.getElementById('me-carb').value)||0,fat:parseInt(document.getElementById('me-fat').value)||0,fib:parseInt(document.getElementById('me-fib').value)||30};sv();closeModal('macro-modal');renderAll();}
+function resetMacroEdit(){delete S.kcalOv;delete S.macOv;sv();closeModal('macro-modal');renderAll();}
+
+function renderMacroPage(){
+  const k=kcalT(),mac=macT(),totK=mac.prot*4+mac.carb*4+mac.fat*9;
+  document.getElementById('macro-pie-bars').innerHTML=[{l:'Proteine',v:mac.prot,k:mac.prot*4,c:'var(--pc)'},{l:'Carboidrati',v:mac.carb,k:mac.carb*4,c:'var(--cc)'},{l:'Grassi',v:mac.fat,k:mac.fat*9,c:'var(--fc)'},{l:'Fibre',v:mac.fib,k:mac.fib*2,c:'var(--fbc)'}].map(x=>'<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="color:'+x.c+';font-weight:700">'+x.l+' — '+x.v+'g</span><span style="color:var(--muted)">'+Math.round(x.k/totK*100)+'% · '+x.k+'kcal</span></div><div style="height:6px;background:var(--s3);border-radius:3px;overflow:hidden"><div style="height:100%;background:'+x.c+';width:'+Math.round(x.k/totK*100)+'%"></div></div></div>').join('');
+  document.getElementById('macro-detail-rows').innerHTML='<div class="sum-row"><div class="sum-key">Calorie target</div><div class="sum-val" style="color:var(--accent)">'+k+' kcal'+(S.kcalOv?' ✏️':'')+'</div></div><div class="sum-row"><div class="sum-key">Proteine</div><div class="sum-val">'+mac.prot+'g · '+Math.round(mac.prot/S.weight*10)/10+'g/kg</div></div><div class="sum-row"><div class="sum-key">Carboidrati</div><div class="sum-val">'+mac.carb+'g</div></div><div class="sum-row"><div class="sum-key">Grassi</div><div class="sum-val">'+mac.fat+'g · '+Math.round(mac.fat/S.weight*10)/10+'g/kg</div></div><div class="sum-row"><div class="sum-key">Fibre</div><div class="sum-val">'+mac.fib+'g</div></div><div class="sum-row"><div class="sum-key">BMR</div><div class="sum-val">'+Math.round(bmrV(S))+' kcal</div></div><div class="sum-row"><div class="sum-key">TDEE</div><div class="sum-val">'+tdeeV(S)+' kcal</div></div>';
+  document.getElementById('macro-timing').innerHTML='<b style="color:var(--text)">🌅 Colazione</b> — carb complessi + proteine, stabilizza energia.<br><b style="color:var(--text)">⚡ Pre-workout (60min prima)</b> — carb veloci + prot leggere.<br><b style="color:var(--text)">💪 Post-workout (entro 30min)</b> — prot + carb ad alto IG. Finestra anabolica.<br><b style="color:var(--text)">🌙 Cena</b> — prot + grassi + verdure, carb ridotti senza sport.';
+  document.getElementById('sport-week-rows').innerHTML=WEEK.map((d,i)=>'<div class="sum-row"><div class="sum-key">'+d.substring(0,3)+'</div><div style="text-align:right"><div style="font-size:12px;font-weight:700">'+SPORT[i].s+'</div><div style="font-size:11px;color:var(--accent)">+'+SPORT[i].x+' kcal</div></div></div>').join('');
+}
+
+function renderSettings(){
+  document.getElementById('s-age').value=S.age;document.getElementById('s-weight').value=S.weight;document.getElementById('s-height').value=S.height;document.getElementById('s-sex').value=S.sex;
+  document.querySelectorAll('.goal-opt').forEach(el=>el.classList.toggle('sel',el.dataset.g===S.goal));
+  document.getElementById('diet-chips').innerHTML=DIETS.map(d=>'<div class="chip'+(S.diet.includes(d)?' sel':'')+'" onclick="toggleDiet(\''+d+'\')">'+d+'</div>').join('');
+}
+function selGoal(el){S.goal=el.dataset.g;renderSettings();}
+function toggleDiet(d){const i=S.diet.indexOf(d);if(i>-1)S.diet.splice(i,1);else S.diet.push(d);renderSettings();}
+function saveProfile(){S.age=parseInt(document.getElementById('s-age').value)||22;S.weight=parseFloat(document.getElementById('s-weight').value)||75;S.height=parseFloat(document.getElementById('s-height').value)||178;S.sex=document.getElementById('s-sex').value;delete S.macOv;delete S.kcalOv;sv();renderAll();goTab('dash');const btn=document.querySelector('.btn-p');btn.textContent='✅ Salvato!';setTimeout(()=>btn.textContent='💾 Salva & Ricalcola',1500);}
+function resetAll(){if(!confirm('Reset completo? Perderai tutti i pasti personalizzati.'))return;S={...DEF};meals=buildDef();wc=0;openM={};sv();renderAll();}
+
+const TABS=['dash','meals','macro','shop','settings'];
+function goTab(t){TABS.forEach((id,i)=>{document.getElementById('page-'+id).classList.toggle('active',id===t);document.querySelectorAll('.tab')[i].classList.toggle('active',id===t);document.querySelectorAll('.bnav-item')[i].classList.toggle('active',id===t);});if(t==='meals')renderMeals();if(t==='macro')renderMacroPage();if(t==='shop')renderShop();if(t==='settings')renderSettings();}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeModal(el.id);}));
+
+
+
+// ══════════════════════════════════════
+// SHOPPING LIST
+// ══════════════════════════════════════
+const FOOD_CATS = {
+  "Proteine animali": ["Petto di pollo","Petto di tacchino","Manzo magro","Salmone","Tonno in acqua","Merluzzo","Uova intere","Albume d'uovo","Prosciutto cotto","Tonno fresco"],
+  "Latticini": ["Ricotta vaccina","Yogurt greco 0%","Fiocchi di latte","Parmigiano","Mozzarella"],
+  "Carboidrati": ["Riso bianco cotto","Riso integrale cotto","Pasta semola cotta","Pasta integrale cotta","Avena secca","Pane integrale","Pane bianco","Patate bollite","Quinoa cotta","Farro cotto"],
+  "Frutta": ["Banana","Mela","Arancia","Datteri secchi","Frutti di bosco"],
+  "Verdure": ["Broccoli","Spinaci","Insalata mista","Zucchine","Pomodori","Carote","Verdure miste"],
+  "Grassi": ["Olio EVO","Avocado","Mandorle","Noci","Burro di arachidi","Semi di chia"],
+  "Legumi": ["Ceci cotti","Lenticchie cotte","Fagioli neri cotti","Tofu","Edamame"],
+  "Integratori": ["Whey Protein","Caseina","Creatina monoidrato"],
+  "Extra": ["Miele","Cioccolato 85%","Crackers integrali"],
+};
+const CAT_EMOJIS = {"Proteine animali":"🥩","Latticini":"🥛","Carboidrati":"🍚","Frutta":"🍌","Verdure":"🥦","Grassi":"🥑","Legumi":"🫘","Integratori":"💊","Extra":"🍫","Altro":"📦"};
+
+let shopList = [];
+let shopFilter = "settimana";
+
+function loadShop(){ shopList = JSON.parse(localStorage.getItem("ff_shop")||"[]"); }
+function svShop(){ localStorage.setItem("ff_shop", JSON.stringify(shopList)); }
+
+function getItemCat(name){
+  for(const [cat, foods] of Object.entries(FOOD_CATS)){
+    if(foods.includes(name)) return cat;
+  }
+  return "Altro";
+}
+
+function generateShopList(){
+  let daysToInclude = [];
+  if(shopFilter === "settimana") daysToInclude = [0,1,2,3,4,5,6];
+  else { const di = DK.indexOf(shopFilter); if(di>=0) daysToInclude=[di]; }
+
+  const acc = {};
+  daysToInclude.forEach(function(di){
+    const ms = meals[DK[di]] || [];
+    ms.forEach(function(meal){
+      meal.foods.forEach(function(fi){
+        if(!acc[fi.food]) acc[fi.food] = 0;
+        acc[fi.food] += fi.g;
+      });
+    });
+  });
+
+  const manuals = shopList.filter(function(i){ return i.manual; });
+  const autoItems = Object.entries(acc).map(function([name, grams]){
+    return {id: uid(), name: name, grams: Math.round(grams), cat: getItemCat(name), done: false, manual: false};
+  });
+  autoItems.sort(function(a,b){ return a.cat.localeCompare(b.cat); });
+  shopList = autoItems.concat(manuals);
+  svShop();
+  renderShop();
+}
+
+function toggleShopItem(id){
+  const item = shopList.find(function(i){ return i.id===id; });
+  if(item) item.done = !item.done;
+  svShop(); renderShop();
+}
+function removeShopItem(id){
+  shopList = shopList.filter(function(i){ return i.id!==id; });
+  svShop(); renderShop();
+}
+function clearDoneItems(){
+  shopList = shopList.filter(function(i){ return !i.done; });
+  svShop(); renderShop();
+}
+function addManualItem(){
+  const inp = document.getElementById("sl-add-inp");
+  const val = inp.value.trim();
+  if(!val) return;
+  shopList.push({id:uid(), name:val, grams:null, cat:"Altro", done:false, manual:true});
+  inp.value = "";
+  svShop(); renderShop();
+}
+function setShopFilter(key){ shopFilter = key; generateShopList(); }
+
+function renderShop(){
+  const filters = [{key:"settimana", lbl:"Settimana"}].concat(
+    DK.map(function(dk,i){ return {key:dk, lbl:WEEK[i].substring(0,3)}; })
+  );
+  document.getElementById("sl-filter-row").innerHTML = filters.map(function(f){
+    return '<div class="sl-fpill'+(shopFilter===f.key?" active":"")+'" onclick="setShopFilter(\''+f.key+'\')">'+f.lbl+"</div>";
+  }).join("");
+
+  const total = shopList.length;
+  const done = shopList.filter(function(i){ return i.done; }).length;
+  document.getElementById("sl-stats").innerHTML =
+    '<div class="sl-stat"><div class="sl-stat-num">'+total+'</div><div class="sl-stat-lbl">Articoli</div></div>'+
+    '<div class="sl-stat"><div class="sl-stat-num" style="color:var(--green)">'+done+'</div><div class="sl-stat-lbl">Acquistati</div></div>'+
+    '<div class="sl-stat"><div class="sl-stat-num" style="color:var(--muted)">'+(total-done)+'</div><div class="sl-stat-lbl">Da prendere</div></div>';
+
+  if(shopList.length === 0){
+    document.getElementById("sl-list").innerHTML = "<div class='sl-empty'>🛒 Lista vuota.<br><br>Premi <b>Genera da pasti</b> per creare la lista automaticamente dai tuoi piani settimanali.</div>";
+    return;
+  }
+
+  const cats = {};
+  shopList.forEach(function(item){
+    if(!cats[item.cat]) cats[item.cat] = [];
+    cats[item.cat].push(item);
+  });
+
+  let html = "";
+  const catKeys = Object.keys(cats).sort(function(a,b){
+    const aDone = cats[a].every(function(i){ return i.done; });
+    const bDone = cats[b].every(function(i){ return i.done; });
+    return aDone - bDone;
+  });
+
+  catKeys.forEach(function(cat){
+    const emoji = CAT_EMOJIS[cat] || "📦";
+    const items = cats[cat];
+    html += "<div class='sl-cat-title'>"+emoji+" "+cat+"<div class='sl-cat-line'></div></div>";
+    items.forEach(function(item){
+      html += "<div class='sl-item"+(item.done?" done":"")+"' onclick='toggleShopItem(\""+item.id+"\")'>"+
+        "<div class='sl-check'>"+(item.done?"✓":"")+"</div>"+
+        "<div class='sl-item-info'>"+
+          "<div class='sl-item-name'>"+item.name+(item.manual?" <span style='font-size:10px;color:var(--muted)'>(extra)</span>":"")+"</div>"+
+          (item.grams?"<div class='sl-item-sub'>"+item.grams+"g totali</div>":"<div class='sl-item-sub'>Aggiunto manualmente</div>")+
+        "</div>"+
+        (item.grams?"<div class='sl-item-gram'>"+item.grams+"g</div>":"")+
+        "<span class='sl-item-del' onclick='event.stopPropagation();removeShopItem(\""+item.id+"\")'>✕</span>"+
+      "</div>";
+    });
+  });
+
+  document.getElementById("sl-list").innerHTML = html;
+}
+
+function renderAll(){renderDash();renderMeals();}
+load();loadShop();renderAll();searchFood('');
+</script>
+</body>
+</html>
